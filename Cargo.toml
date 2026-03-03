@@ -1,0 +1,17 @@
+[package]
+name = "dotto-rs"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+crossterm = "0.29.0"
+
+[profile.release]
+# Optimise binary for file size
+opt-level = 'z'
+# Use link time optimisation to remove unused code for a smaller binary
+lto = true
+# No parallel compilation, which improves optimisation
+codegen-units = 1
+# Strip symbols from the binary
+strip = true
