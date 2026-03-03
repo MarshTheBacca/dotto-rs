@@ -8,33 +8,37 @@ on:
 
 jobs:
   release:
+    permissions:
+      contents: write
     strategy:
       matrix:
         # Compile for both Ubuntu and Windows
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
       - name: Build Binary
         # --locked means cargo.lock must be respected
         run: cargo build --release --locked
-      - name: Generate Checksums
+
+      - name: Generate Checksum & Set Env
         shell: bash
         run: |
           cd target/release
-          BINARY="dotto-rs${{ matrix.os == 'windows-latest' && '.exe' || '' }}"
-          if [[ "${{ matrix.os }}" == "windows-latest" ]]; then
-            sha256sum "$BINARY" > "$BINARY.sha256"
+          if [ "${{ matrix.os }}" = "windows-latest" ]; then
+            sha256sum dotto-rs.exe > dotto-rs.exe.sha256
+            echo "BIN_NAME=dotto-rs.exe" >> $GITHUB_ENV
           else
-            sha256sum "$BINARY" > "$BINARY.sha256"
+            sha256sum dotto-rs > dotto-rs.sha256
+            echo "BIN_NAME=dotto-rs" >> $GITHUB_ENV
           fi
       - name: Upload Release Assets
         uses: softprops/action-gh-release@v1
         with:
           files: |
-            target/release/dotto-rs
-            target/release/dotto-rs.exe
+            target/release/${{ env.BIN_NAME }}
             target/release/*.sha256
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
